@@ -137,6 +137,16 @@ class ReportService {
             const finalRec = { ...rec };
             delete finalRec._fallas;
 
+            let sumMallas = 0;
+            let sumYardas = 0;
+            rec._fallas.forEach(f => {
+                if (f.tipo === 'MALLA') sumMallas += parseFloat(f.qty) || 0;
+                else if (f.tipo === 'YARDA') sumYardas += parseFloat(f.qty) || 0;
+            });
+
+            finalRec['Suma Mallas'] = sumMallas;
+            finalRec['Suma Yardas'] = sumYardas.toFixed(2).replace(/\.00$/, '');
+
             for (let i = 0; i < maxFallas; i++) {
                 const falla = rec._fallas[i];
                 finalRec[`Nombre Falla ${i + 1}`] = falla ? falla.name : null;

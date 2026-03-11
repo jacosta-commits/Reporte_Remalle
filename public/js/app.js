@@ -24,9 +24,6 @@ class ReportUI {
         this.emptyState = document.getElementById('emptyState');
         this.tableContainer = document.getElementById('tableContainer');
         this.recordCount = document.getElementById('recordCount');
-        this.summaryPanel = document.getElementById('summaryPanel');
-        this.totalMallasVal = document.getElementById('totalMallasVal');
-        this.totalYardasVal = document.getElementById('totalYardasVal');
         this.filtersPanel = document.getElementById('filtersPanel');
         this.toggleBtn = document.getElementById('toggleFilters');
         this.btnClear = document.getElementById('btnClear');
@@ -65,7 +62,6 @@ class ReportUI {
             this.form.reset();
             this.setDefaultDates();
             this.tableContainer.classList.add('hide');
-            if (this.summaryPanel) this.summaryPanel.classList.add('hide');
             this.emptyState.classList.remove('hide');
             this.recordCount.textContent = '0 registros';
         });
@@ -183,8 +179,6 @@ class ReportUI {
 
         // Body (use fragment for performance)
         const frag = document.createDocumentFragment();
-        let sumMallas = 0;
-        let sumYardas = 0;
 
         data.forEach(row => {
             const tr = document.createElement('tr');
@@ -195,26 +189,9 @@ class ReportUI {
                 tr.appendChild(td);
             });
             frag.appendChild(tr);
-
-            // Calculate totals using invisible _tipo fields
-            let i = 1;
-            while (row[`Cantidad Falla ${i}`] !== undefined) {
-                const qty = parseFloat(row[`Cantidad Falla ${i}`]) || 0;
-                const tipo = row[`_tipo_${i}`];
-                if (tipo === 'MALLA') sumMallas += qty;
-                else if (tipo === 'YARDA') sumYardas += qty;
-                i++;
-            }
         });
         this.tableBody.innerHTML = '';
         this.tableBody.appendChild(frag);
-
-        // Update Summary if it exists
-        if (this.summaryPanel) {
-            this.summaryPanel.classList.remove('hide');
-            this.totalMallasVal.textContent = sumMallas.toString();
-            this.totalYardasVal.textContent = sumYardas.toFixed(2).replace(/\.00$/, '');
-        }
     }
 
     /* ── Error display ─────────────────────────────────── */
