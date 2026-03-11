@@ -73,6 +73,17 @@ class ReportUI {
         this.toggleBtn.addEventListener('click', () => {
             this.filtersPanel.classList.toggle('collapsed');
         });
+
+        // Close on click outside (mobile)
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth > 768) return;
+            const isInsidePanel = this.filtersPanel.contains(e.target);
+            const isToggleButton = this.toggleBtn.contains(e.target);
+
+            if (!isInsidePanel && !isToggleButton && !this.filtersPanel.classList.contains('collapsed')) {
+                this.filtersPanel.classList.add('collapsed');
+            }
+        });
     }
 
     /* ── State Persistence ─────────────────────────────── */
