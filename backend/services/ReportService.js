@@ -125,7 +125,7 @@ class ReportService {
             }
 
             if (row.nombre_falla) {
-                record._fallas.push({ name: row.nombre_falla, qty: row.cantidad_falla });
+                record._fallas.push({ name: row.nombre_falla, qty: row.cantidad_falla, tipo: row.tipfal });
                 if (record._fallas.length > maxFallas) maxFallas = record._fallas.length;
             }
         }
@@ -141,6 +141,7 @@ class ReportService {
                 const falla = rec._fallas[i];
                 finalRec[`Nombre Falla ${i + 1}`] = falla ? falla.name : null;
                 finalRec[`Cantidad Falla ${i + 1}`] = falla ? falla.qty : null;
+                finalRec[`_tipo_${i + 1}`] = falla ? falla.tipo : null;
             }
             output.push(finalRec);
         }

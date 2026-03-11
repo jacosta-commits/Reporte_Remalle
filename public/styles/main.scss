@@ -137,7 +137,7 @@ body {
     backdrop-filter: blur(25px);
     border: 1px solid $border;
     border-radius: 18px;
-    padding: 1.25rem 1.5rem;
+    padding: 1rem 1.5rem;
     box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
 
     &__form {
@@ -164,11 +164,11 @@ body {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    flex: 1 1 140px;
-    min-width: 140px;
+    flex: 1 1 130px;
+    min-width: 130px;
 
     label {
-        font-size: 0.7rem;
+        font-size: 0.65rem;
         color: $muted;
         font-weight: 700;
         text-transform: uppercase;
@@ -181,9 +181,9 @@ body {
         background: rgba(0, 0, 0, 0.4);
         border: 1px solid $border;
         color: #fff;
-        padding: 0.75rem 0.875rem;
-        border-radius: 12px;
-        font-size: 0.9rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
         transition: all 0.25s ease;
         color-scheme: dark;
         width: 100%;
@@ -221,8 +221,8 @@ body {
     background: linear-gradient(135deg, $accent 0%, darken($accent, 15%) 100%);
     color: #fff;
     border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: 12px;
+    padding: 0.6rem 1.25rem;
+    border-radius: 10px;
     font-weight: 750;
     font-size: 0.9rem;
     cursor: pointer;
@@ -318,6 +318,82 @@ body {
         font-size: 0.85rem;
         font-weight: 800;
         border: 1px solid rgba($accent, 0.3);
+    }
+
+    // Compact summary bar
+    .summary {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-shrink: 0;
+
+        &__card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba($glass-bright, 0.05);
+            border: 1px solid $border;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            flex: initial; // Don't take all space
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: rgba($accent, 0.3);
+            }
+        }
+
+        &__icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #fff;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            &--blue {
+                background: rgba($accent, 0.2);
+                border: 1px solid rgba($accent, 0.3);
+                color: $accent;
+                box-shadow: none;
+            }
+
+            &--purple {
+                background: rgba($violet, 0.2);
+                border: 1px solid rgba($violet, 0.3);
+                color: $violet;
+                box-shadow: none;
+            }
+        }
+
+        &__info {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        &__label {
+            font-size: 0.65rem;
+            color: $muted;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        &__value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
     }
 
     &__table-wrap {

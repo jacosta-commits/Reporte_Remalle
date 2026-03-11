@@ -14,6 +14,7 @@ SELECT
     CASE WHEN d.detcod IS NULL THEN NULL
          ELSE COALESCE(f.desfal, '(SIN NOMBRE FALLA)')
     END                                          AS nombre_falla,
+    f.tipfal                                     AS tipfal,
     d.cantidad                                   AS cantidad_falla,
 
     ROW_NUMBER() OVER (

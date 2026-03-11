@@ -24,6 +24,9 @@ class ReportUI {
         this.emptyState = document.getElementById('emptyState');
         this.tableContainer = document.getElementById('tableContainer');
         this.recordCount = document.getElementById('recordCount');
+        this.summaryPanel = document.getElementById('summaryPanel');
+        this.totalMallasVal = document.getElementById('totalMallasVal');
+        this.totalYardasVal = document.getElementById('totalYardasVal');
         this.filtersPanel = document.getElementById('filtersPanel');
         this.toggleBtn = document.getElementById('toggleFilters');
         this.btnClear = document.getElementById('btnClear');
@@ -38,16 +41,11 @@ class ReportUI {
         const yyyy = today.getFullYear();
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const dd = String(today.getDate()).padStart(2, '0');
+
         const todayStr = `${yyyy}-${mm}-${dd}`;
+        const firstDayStr = `${yyyy}-${mm}-01`;
 
-        const lastMonth = new Date();
-        lastMonth.setMonth(lastMonth.getMonth() - 1);
-        const lm_yyyy = lastMonth.getFullYear();
-        const lm_mm = String(lastMonth.getMonth() + 1).padStart(2, '0');
-        const lm_dd = String(lastMonth.getDate()).padStart(2, '0');
-        const lastMonthStr = `${lm_yyyy}-${lm_mm}-${lm_dd}`;
-
-        document.getElementById('fechaDesde').value = lastMonthStr;
+        document.getElementById('fechaDesde').value = firstDayStr;
         document.getElementById('fechaHasta').value = todayStr;
     }
 
@@ -67,6 +65,7 @@ class ReportUI {
             this.form.reset();
             this.setDefaultDates();
             this.tableContainer.classList.add('hide');
+            if (this.summaryPanel) this.summaryPanel.classList.add('hide');
             this.emptyState.classList.remove('hide');
             this.recordCount.textContent = '0 registros';
         });
@@ -140,6 +139,10 @@ class ReportUI {
             this.showError(err.message || 'Error de red');
         } finally {
             this.setLoading(false);
+            // Auto collapse filters on mobile after search
+            if (window.innerWidth <= 768) {
+                this.filtersPanel.classList.add('collapsed');
+            }
         }
     }
 
@@ -157,7 +160,7 @@ class ReportUI {
         this.emptyState.classList.add('hide');
         this.recordCount.textContent = `${data.length} registros`;
 
-        const cols = Object.keys(data[0]);
+        const cols = Object.keys(data[0]).filter(k => !k.startsWith('_'));
 
         // Head
         this.tableHeadRow.innerHTML = '';
@@ -169,6 +172,9 @@ class ReportUI {
 
         // Body (use fragment for performance)
         const frag = document.createDocumentFragment();
+        let sumMallas = 0;
+        let sumYardas = 0;
+
         data.forEach(row => {
             const tr = document.createElement('tr');
             cols.forEach(col => {
@@ -178,14 +184,32 @@ class ReportUI {
                 tr.appendChild(td);
             });
             frag.appendChild(tr);
+
+            // Calculate totals using invisible _tipo fields
+            let i = 1;
+            while (row[`Cantidad Falla ${i}`] !== undefined) {
+                const qty = parseFloat(row[`Cantidad Falla ${i}`]) || 0;
+                const tipo = row[`_tipo_${i}`];
+                if (tipo === 'MALLA') sumMallas += qty;
+                else if (tipo === 'YARDA') sumYardas += qty;
+                i++;
+            }
         });
         this.tableBody.innerHTML = '';
         this.tableBody.appendChild(frag);
+
+        // Update Summary if it exists
+        if (this.summaryPanel) {
+            this.summaryPanel.classList.remove('hide');
+            this.totalMallasVal.textContent = sumMallas.toString();
+            this.totalYardasVal.textContent = sumYardas.toFixed(2).replace(/\.00$/, '');
+        }
     }
 
     /* ── Error display ─────────────────────────────────── */
     showError(msg) {
         this.tableContainer.classList.add('hide');
+        if (this.summaryPanel) this.summaryPanel.classList.add('hide');
         this.emptyState.classList.remove('hide');
         this.emptyState.innerHTML = `
             <svg width="48" height="48" fill="none" stroke="#ef4444" stroke-width="1.5" viewBox="0 0 24 24">
