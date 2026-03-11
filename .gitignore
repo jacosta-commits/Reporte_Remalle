@@ -1,0 +1,4 @@
+node_modules/
+.env
+pm2_processes.txt
+*.log
