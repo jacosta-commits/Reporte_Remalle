@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const db = require('../config/db');
+const sql = require('mssql');
 
 class ReportService {
     constructor() {
@@ -28,8 +29,9 @@ class ReportService {
             request.input('FecHasta', fecHasta);
             request.input('Turno', filters.Turno ? parseInt(filters.Turno) : null);
             request.input('TrabajadorCod', filters.TrabajadorCod ? String(filters.TrabajadorCod).trim() : null);
-            request.input('Lote', filters.Lote || null);
-            request.input('Rol', filters.Rol || null);
+            request.input('Lote', sql.VarChar, filters.Lote || null);
+            request.input('OT', sql.VarChar, filters.OT || null);
+            request.input('Rol', sql.Char(2), filters.Rol || null);
 
             const result = await request.query(script);
             const rows = result.recordset || [];
@@ -115,6 +117,7 @@ class ReportService {
                 record = {
                     'Código Trabajador': row.tracod_clean,
                     'Trabajador': workerMap.get(row.tracod_clean) || 'NOT FOUND',
+                    'OT': row.otcod,
                     'N° Lote': row.lotcod,
                     'Turno': row.turnum,
                     'Fecha Registro': row.fecha_registro,   // Pre-formatted dd/mm/yyyy from SQL

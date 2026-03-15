@@ -8,6 +8,7 @@ class ReportController {
                 FecHasta: req.query.FecHasta || null,
                 Turno: req.query.Turno || null,
                 TrabajadorCod: req.query.TrabajadorCod || null,
+                OT: req.query.OT || null,
                 Lote: req.query.Lote || null,
                 Rol: req.query.Rol || null,
             };

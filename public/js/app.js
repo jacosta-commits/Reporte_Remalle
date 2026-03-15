@@ -27,9 +27,29 @@ class ReportUI {
         this.filtersPanel = document.getElementById('filtersPanel');
         this.toggleBtn = document.getElementById('toggleFilters');
         this.btnClear = document.getElementById('btnClear');
+        this.btnExport = document.getElementById('btnExportExcel');
+        this.summaryPanel = document.getElementById('summaryPanel');
+        this.totalMallasEl = document.getElementById('totalMallas');
+        this.totalYardasEl = document.getElementById('totalYardas');
 
+        this.initDatePickers();
         this.loadFilters();
         this.initEvents();
+    }
+
+    /* ── DatePickers Configuration ─────────────────────── */
+    initDatePickers() {
+        const fpConfig = {
+            dateFormat: "Y-m-d", // Value sent to API
+            altInput: true,
+            altFormat: "d/m/Y", // Value shown to user
+            locale: "es",
+            allowInput: true,
+            theme: "dark"
+        };
+
+        this.dpDesde = flatpickr("#fechaDesde", fpConfig);
+        this.dpHasta = flatpickr("#fechaHasta", fpConfig);
     }
 
     /* ── Set default dates ─────────────────────────────── */
@@ -40,10 +60,9 @@ class ReportUI {
         const dd = String(today.getDate()).padStart(2, '0');
 
         const todayStr = `${yyyy}-${mm}-${dd}`;
-        const firstDayStr = `${yyyy}-${mm}-01`;
 
-        document.getElementById('fechaDesde').value = firstDayStr;
-        document.getElementById('fechaHasta').value = todayStr;
+        this.dpDesde.setDate(todayStr);
+        this.dpHasta.setDate(todayStr);
     }
 
     /* ── Events ────────────────────────────────────────── */
@@ -62,8 +81,19 @@ class ReportUI {
             this.form.reset();
             this.setDefaultDates();
             this.tableContainer.classList.add('hide');
+            this.btnExport.classList.add('hide');
+            if (this.summaryPanel) this.summaryPanel.classList.add('hide');
             this.emptyState.classList.remove('hide');
+            this.emptyState.innerHTML = `
+                <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <p>Aplica los filtros para generar el reporte.</p>`;
             this.recordCount.textContent = '0 registros';
+        });
+
+        this.btnExport.addEventListener('click', () => {
+            this.exportToExcel();
         });
 
         this.toggleBtn.addEventListener('click', () => {
@@ -101,6 +131,10 @@ class ReportUI {
                     }
                 }
                 if (hasData) {
+                    // Make sure Flatpickr is synced with the loaded string values
+                    if (filters.FecDesde) this.dpDesde.setDate(filters.FecDesde);
+                    if (filters.FecHasta) this.dpHasta.setDate(filters.FecHasta);
+
                     this.handleSearch();
                     return;
                 }
@@ -111,6 +145,7 @@ class ReportUI {
 
         // Fallback to default
         this.setDefaultDates();
+        this.handleSearch();
     }
 
     /* ── Form data ─────────────────────────────────────── */
@@ -157,15 +192,37 @@ class ReportUI {
     renderTable(data) {
         if (!data || data.length === 0) {
             this.tableContainer.classList.add('hide');
+            this.btnExport.classList.add('hide');
+            if (this.summaryPanel) this.summaryPanel.classList.add('hide');
             this.emptyState.classList.remove('hide');
-            this.emptyState.querySelector('p').textContent = 'No se encontraron registros para estos filtros.';
+            this.emptyState.innerHTML = `
+                <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <p>No se encontraron registros para estos filtros.</p>`;
             this.recordCount.textContent = '0 registros';
             return;
         }
 
         this.tableContainer.classList.remove('hide');
+        this.btnExport.classList.remove('hide');
         this.emptyState.classList.add('hide');
         this.recordCount.textContent = `${data.length} registros`;
+
+        // Calculate global totals
+        let sumMallas = 0;
+        let sumYardas = 0;
+
+        data.forEach(row => {
+            sumMallas += Number(row['Suma Mallas']) || 0;
+            sumYardas += Number(row['Suma Yardas']) || 0;
+        });
+
+        if (this.summaryPanel && this.totalMallasEl && this.totalYardasEl) {
+            this.summaryPanel.classList.remove('hide');
+            this.totalMallasEl.textContent = sumMallas;
+            this.totalYardasEl.textContent = sumYardas;
+        }
 
         const cols = Object.keys(data[0]).filter(k => !k.startsWith('_'));
 
@@ -194,9 +251,27 @@ class ReportUI {
         this.tableBody.appendChild(frag);
     }
 
+    /* ── Excel Export ──────────────────────────────────── */
+    exportToExcel() {
+        if (typeof XLSX === 'undefined') {
+            alert("La librería de exportación aún no ha cargado. Por favor, intente de nuevo en unos segundos.");
+            return;
+        }
+
+        try {
+            const table = document.getElementById("resultsTable");
+            const wb = XLSX.utils.table_to_book(table, { sheet: "Remalle" });
+            XLSX.writeFile(wb, "Reporte_Remalle.xlsx");
+        } catch (e) {
+            console.error("Error exporting to Excel:", e);
+            alert("Hubo un error al exportar a Excel.");
+        }
+    }
+
     /* ── Error display ─────────────────────────────────── */
     showError(msg) {
         this.tableContainer.classList.add('hide');
+        this.btnExport.classList.add('hide');
         if (this.summaryPanel) this.summaryPanel.classList.add('hide');
         this.emptyState.classList.remove('hide');
         this.emptyState.innerHTML = `

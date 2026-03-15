@@ -6,7 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reporte Remalle — ZENTRIK</title>
     <meta name="description" content="Reporte de producción de Remalle — Sistema ZENTRIK">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
     <link rel="stylesheet" href="styles/main.css">
 </head>
 
@@ -51,12 +54,21 @@
                         </select>
                     </div>
                     <div class="field">
-                        <label for="trabajador">Trabajador</label>
-                        <input type="text" id="trabajador" name="TrabajadorCod" placeholder="Cód.">
+                        <label for="trabajador" class="field__label">TRABAJADOR</label>
+                        <input type="text" id="trabajador" name="TrabajadorCod" class="field__input"
+                            placeholder="Cód. o Nombre exacto" autocomplete="off">
                     </div>
+
                     <div class="field">
-                        <label for="lote">Lote</label>
-                        <input type="text" id="lote" name="Lote" placeholder="Ej: R261226">
+                        <label for="ot" class="field__label">OT</label>
+                        <input type="text" id="ot" name="OT" class="field__input" placeholder="Ej: 001..."
+                            autocomplete="off">
+                    </div>
+
+                    <div class="field">
+                        <label for="lote" class="field__label">LOTE</label>
+                        <input type="text" id="lote" name="Lote" class="field__input" placeholder="Ej: R261226..."
+                            autocomplete="off">
                     </div>
                     <div class="field">
                         <label for="rol">Rol</label>
@@ -88,7 +100,29 @@
         <section class="results">
             <div class="results__bar">
                 <h2>Resultados</h2>
-                <span class="results__badge" id="recordCount">0 registros</span>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <span class="results__badge" id="recordCount">0 registros</span>
+                    <button type="button" class="btn btn--excel hide" id="btnExportExcel" title="Exportar a Excel">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Exportar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Global Totals Summary Panel -->
+            <div class="summary-panel hide" id="summaryPanel">
+                <div class="summary-panel__card summary-panel__card--mallas">
+                    <span class="summary-panel__label">Total Fallas Mallas</span>
+                    <span class="summary-panel__val" id="totalMallas">0</span>
+                </div>
+                <div class="summary-panel__card summary-panel__card--yardas">
+                    <span class="summary-panel__label">Total Yardas</span>
+                    <span class="summary-panel__val" id="totalYardas">0</span>
+                </div>
             </div>
 
             <div class="results__table-wrap" id="tableContainer">
@@ -111,6 +145,9 @@
         </section>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="js/app.js"></script>
 </body>
 

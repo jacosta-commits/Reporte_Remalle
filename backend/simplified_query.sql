@@ -3,6 +3,7 @@
 SELECT
     p.partecod,
     LTRIM(RTRIM(s.tracod))                       AS tracod_clean,
+    p.otcod,
     p.lotcod,
     s.turnum,
     p.fecins                                     AS fec_envio,
@@ -41,6 +42,7 @@ WHERE
         OR LTRIM(RTRIM(s.tracod)) = @TrabajadorCod
     )
     AND (@Lote IS NULL OR p.lotcod = @Lote)
+    AND (@OT IS NULL OR p.otcod = @OT)
     AND (@FecDesde IS NULL OR p.fecins >= @FecDesde)
     AND (@FecHasta IS NULL OR p.fecins <  @FecHasta)
 ORDER BY p.fecins DESC, p.partecod, d.detcod

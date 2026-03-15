@@ -214,6 +214,12 @@ body {
         background-size: 1.1rem;
         padding-right: 2.75rem;
     }
+
+    /* Override Flatpickr styling */
+    .flatpickr-input[readonly] {
+        background: rgba(0, 0, 0, 0.4) !important;
+        cursor: pointer;
+    }
 }
 
 // ── Button ────────────────────────────────────────────────
@@ -274,6 +280,17 @@ body {
         border-top-color: #fff;
         animation: spin 0.6s linear infinite;
     }
+
+    &--excel {
+        background: #107c41;
+        color: white;
+        border-color: #107c41;
+
+        &:hover:not(:disabled) {
+            background: darken(#107c41, 5%);
+            box-shadow: 0 8px 25px rgba(#107c41, 0.5);
+        }
+    }
 }
 
 @keyframes spin {
@@ -302,6 +319,9 @@ body {
         align-items: center;
         margin-bottom: 1.25rem;
         flex-shrink: 0;
+        flex-wrap: wrap;
+        /* Keep it responsive */
+        gap: 1rem;
 
         h2 {
             font-size: 1.25rem;
@@ -319,6 +339,74 @@ body {
         font-size: 0.85rem;
         font-weight: 800;
         border: 1px solid rgba($accent, 0.3);
+    }
+
+    .summary-panel {
+        display: flex;
+        justify-content: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        flex-shrink: 0;
+
+        &__card {
+            background: rgba($accent, 0.05);
+            border: 1px solid rgba($accent, 0.2);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+
+            &--mallas {
+                border-left: 4px solid $accent;
+                box-shadow: 0 0 10px rgba($accent, 0.15);
+
+                .summary-panel__label,
+                .summary-panel__val {
+                    color: $accent;
+                }
+            }
+
+            &--yardas {
+                border-left: 4px solid $success;
+                box-shadow: 0 0 10px rgba($success, 0.15);
+
+                .summary-panel__label,
+                .summary-panel__val {
+                    color: $success;
+                }
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+
+                &.summary-panel__card--mallas {
+                    box-shadow: 0 4px 15px rgba($accent, 0.25);
+                }
+
+                &.summary-panel__card--yardas {
+                    box-shadow: 0 4px 15px rgba($success, 0.25);
+                }
+            }
+        }
+
+        &__label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        &__val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            font-family: monospace;
+        }
+
+        &.hide {
+            display: none;
+        }
     }
 
     &__table-wrap {
